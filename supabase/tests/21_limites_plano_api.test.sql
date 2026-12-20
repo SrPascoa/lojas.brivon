@@ -1,4 +1,7 @@
 -- Limites do plano aplicados na base de dados, mesmo chamando a API diretamente.
+-- (Durante a experiência não há limites: as lojas daqui já têm um plano pago.)
+select tests.superuser();
+update public.stores set billing_status = 'active', trial_ends_at = null where id in (tests.id('store_a'), tests.id('store_b'));
 
 -- 1. Cartões-oferta -----------------------------------------------------------------------------------
 select tests.superuser();

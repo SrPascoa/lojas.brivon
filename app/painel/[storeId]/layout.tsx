@@ -4,7 +4,7 @@ import { PanelShell, type NavItem, type Notification } from '@/components/painel
 import { SupportMode } from '@/components/painel/support-mode';
 import { ROLE_LABELS } from '@/lib/auth';
 import { can, formatDate, getStoreContext, orderNumber, timeAgo } from '@/lib/painel';
-import { getStoreAccess } from '@/lib/plans';
+import { getStoreAccess, TRIAL_REMINDER_DAYS } from '@/lib/plans';
 import { assetUrl } from '@/lib/supabase';
 import { signOut } from '../../entrar/actions';
 import { endSupportAction } from '../../developer/actions';
@@ -42,7 +42,8 @@ export default async function StorePanelLayout({ children, params }: { children:
       ? db.from('platform_subscriptions').select('stripe_subscription_id, stripe_status, payment_method, paid_until, grace_until').eq('store_id', storeId).maybeSingle()
       : null,
     db.from('platform_announcements').select('id, title, body, severity').eq('published', true).is('deleted_at', null)
-      .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`).or(`plan_code.is.null,plan_code.eq.${store.plan_code}`)
+      .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
+      .or(store.billing_status === 'trial' ? 'plan_code.is.null' : `plan_code.is.null,plan_code.eq.${store.plan_code}`)
       .order('created_at', { ascending: false }).limit(3),
   ]);
 
@@ -76,8 +77,8 @@ export default async function StorePanelLayout({ children, params }: { children:
     : paidLeft != null && paidLeft > 0 && paidLeft <= 30
       ? { tone: 'bg-amber-soft text-amber', text: `O ano pago termina ${paidLeft === 1 ? 'amanhã' : `dentro de ${paidLeft} dias`}. Renove para a loja não fechar.` }
     : store.billing_status === 'trial' && (role === 'owner' || role === 'admin') && !subscribed
-        && trialLeft > 0 && trialLeft <= 3 && !daysLeft(subscription?.data?.grace_until ?? null)
-      ? { tone: 'bg-sky-50 text-sky-900', text: `Período experimental: ${trialLeft === 1 ? 'falta 1 dia' : `faltam ${trialLeft} dias`}. Escolha um plano para continuar a vender sem interrupções.` }
+        && trialLeft > 0 && trialLeft <= TRIAL_REMINDER_DAYS && !daysLeft(subscription?.data?.grace_until ?? null)
+      ? { tone: 'bg-sky-50 text-sky-900', text: `A experiência grátis termina ${trialLeft === 1 ? 'amanhã' : `dentro de ${trialLeft} dias`}. Escolha um plano para continuar a vender sem interrupções (só paga quando a experiência terminar).` }
       : store.billing_status === 'past_due'
         ? { tone: 'bg-amber-soft text-amber', text: 'Pagamento da mensalidade em falta: atualize o método de pagamento para a loja não fechar.' }
         : null;

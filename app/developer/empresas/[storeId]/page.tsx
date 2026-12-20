@@ -112,8 +112,9 @@ export default async function PlatformStorePage({ params }: { params: Promise<{ 
       <section className="rounded-card border border-line bg-surface p-4 sm:p-6">
         <h2 className="text-xl font-semibold">Plano contratado</h2>
         <p className="mt-1 text-sm text-muted">
-          {company.planName} · {formatPrice(company.monthly_cents)}/mês sem IVA{company.custom_monthly_cents != null && ' (negociado)'}
-          {' · '}{company.method ? METHOD[company.method] : 'ainda não contratou'}
+          {company.method
+            ? <>{company.planName} · {formatPrice(company.monthly_cents)}/mês sem IVA{company.custom_monthly_cents != null && ' (negociado)'} · {METHOD[company.method]}</>
+            : 'Sem plano escolhido (acesso completo durante a experiência)'}
           {company.next_at && ` · ${company.state === 'trial' ? 'experiência até' : company.state === 'grace' ? 'cortesia até' : company.method === 'transfer' ? 'pago até'
             : company.sub?.cancel_at_period_end ? 'cancela a' : 'próxima cobrança a'} ${formatDate(company.next_at)}`}
         </p>

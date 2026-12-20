@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { after } from 'next/server';
 import { EMAIL_RE, findOrInviteUser, isPlatformAdmin, requireUser, siteUrl, type ActionState } from '@/lib/auth';
 import { formatDate, parseEuros, UUID_RE } from '@/lib/painel';
-import { FEATURES } from '@/lib/plans';
+import { FEATURES, listPlans, RECOMMENDED_PLAN } from '@/lib/plans';
 import { adminClient, serverClient } from '@/lib/supabase-server';
 import { STORE_SLUG_RE } from '@/lib/tenant';
 import { applyVerticalPreset } from '@/lib/store-setup';
@@ -43,12 +43,16 @@ export async function createStore(_prev: ActionState, form: FormData): Promise<A
 
   const preset = VERTICALS[vertical];
   const admin = adminClient();
-  // Loja criada pela Brivon: acordo direto (ativa), loja interna (demonstração/teste) ou experiência de 14 dias.
+  // Loja criada pela Brivon: acordo direto (pede plano), loja interna (acesso completo, sem faturação) ou experiência de 14 dias (sem plano escolhido).
   const mode = String(form.get('billing_status') ?? 'trial');
   const internal = mode === 'internal';
   const billing = mode === 'active' || internal ? 'active' : 'trial';
+  const validPlans = new Set((await listPlans()).map((p) => p.code));
+  const resolvedPlan = internal ? (validPlans.has('profissional') ? 'profissional' : RECOMMENDED_PLAN)
+    : mode === 'active' && validPlans.has(planCode) ? planCode
+    : RECOMMENDED_PLAN;
   await admin.from('stores').update({
-    plan_code: ['essencial', 'crescimento', 'profissional'].includes(planCode) ? planCode : 'crescimento',
+    plan_code: resolvedPlan,
     billing_status: billing,
     ...(billing === 'active' ? { trial_ends_at: null } : {}),
     ...(internal ? { internal: true } : {}),

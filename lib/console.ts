@@ -101,11 +101,12 @@ export const listCompanies = cache(async (): Promise<{ companies: Company[]; pla
     const st = statsOf.get(s.id) ?? null;
     const { state, method } = contract(s, sub);
     const monthly = s.custom_monthly_cents ?? planOf.get(s.plan_code)?.monthly_cents ?? 0;
+    const unchosen = (state === 'trial' || state === 'trial_ended') && !method;
     return {
       ...s, sub, stats: st, state, method,
       internal: st?.internal ?? s.settings?.demo_ramo === true,
-      planName: planOf.get(s.plan_code)?.name ?? s.plan_code,
-      monthly_cents: method === 'transfer' ? Math.round((monthly * ANNUAL_PAID_MONTHS) / 12) : monthly,
+      planName: unchosen ? 'Sem plano' : (planOf.get(s.plan_code)?.name ?? s.plan_code),
+      monthly_cents: unchosen ? 0 : method === 'transfer' ? Math.round((monthly * ANNUAL_PAID_MONTHS) / 12) : monthly,
       next_at: state === 'trial' ? s.trial_ends_at : state === 'grace' ? sub!.grace_until
         : method === 'stripe' ? sub!.current_period_end : method === 'transfer' ? sub!.paid_until : null,
     };

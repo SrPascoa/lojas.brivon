@@ -30,6 +30,8 @@ export type Plan = {
 };
 
 export const TRIAL_DAYS = 14;
+/** Nos últimos dias da experiência o painel pede para escolher um plano (antes disso não incomoda). */
+export const TRIAL_REMINDER_DAYS = 5;
 /** Transferência bancária: 12 meses pelo preço de 10 (o valor a pagar é calculado na BD, store_transfer_request). */
 export const ANNUAL_PAID_MONTHS = 10;
 

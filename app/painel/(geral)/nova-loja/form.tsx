@@ -11,16 +11,14 @@ export function NewStoreForm({ host, defaultName, defaultSlug, verticals }: {
 }) {
   const [state, action] = useActionState(createOwnStore, {});
   return (
-    <ActionForm action={action} state={state} className="grid gap-4 sm:grid-cols-2">
-      <div className="sm:col-span-2"><Field label="Nome da loja" name="name" required defaultValue={defaultName} /></div>
-      <div className="sm:col-span-2">
-        <Field label="Link da loja" name="slug" required prefix={`${host}/`} defaultValue={defaultSlug}
-          hint="Letras, números e hífens. Pode ligar um domínio próprio mais tarde (planos Crescimento e Profissional)." />
-      </div>
+    <ActionForm action={action} state={state} className="grid gap-4">
+      <Field label="Nome da loja" name="name" required defaultValue={defaultName} />
+      <Field label="Link da loja" name="slug" required prefix={`${host}/`} defaultValue={defaultSlug}
+        hint="Letras, números e hífens. Pode ligar um domínio próprio (incluído nos planos Crescimento e Profissional)." />
       <SelectField label="Ramo de atividade" name="vertical" defaultValue="" required
         hint="Define a aparência e as categorias iniciais."
         options={[{ value: '', label: 'Escolha o ramo…' }, ...verticals]} />
-      <div className="sm:col-span-2"><FormMessage state={state} /></div>
+      <FormMessage state={state} />
       <div><SubmitButton>Criar loja</SubmitButton></div>
     </ActionForm>
   );

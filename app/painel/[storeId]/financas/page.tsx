@@ -131,20 +131,27 @@ export default async function FinancePage({ params }: { params: Promise<{ storeI
       </Card>
 
       {plan && (
-        <Card title={`Plano Brivon · ${plan.plan_name}`} className="mt-6"
+        <Card title={`Plano Brivon · ${plan.billing_status === 'trial' ? 'Experiência grátis' : plan.plan_name}`} className="mt-6"
           action={<Link href={`${base}/plano`} className="text-xs font-semibold text-brivon-blue hover:underline">Gerir plano e pagamento →</Link>}>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="rounded-xl bg-canvas p-4">
               <p className="text-xs text-muted">Mensalidade</p>
-              <p className="tnum mt-1 font-display text-lg font-bold">{formatPrice(plan.monthly_cents)}/mês</p>
-              <p className="text-xs text-muted">sem IVA · sem comissões sobre as vendas · {BILLING[plan.billing_status] ?? plan.billing_status}</p>
+              <p className="tnum mt-1 font-display text-lg font-bold">{formatPrice(plan.billing_status === 'trial' ? 0 : plan.monthly_cents)}/mês</p>
+              <p className="text-xs text-muted">
+                {plan.billing_status === 'trial'
+                  ? 'período experimental · escolha um plano antes de terminar'
+                  : `sem IVA · sem comissões sobre as vendas · ${BILLING[plan.billing_status] ?? plan.billing_status}`}
+              </p>
             </div>
             <div className="rounded-xl bg-canvas p-4">
               <p className="text-xs text-muted">Utilização atual</p>
               <p className="tnum mt-1 font-semibold">
-                {plan.products_used}{plan.max_products ? ` / ${plan.max_products}` : ''} produtos · {plan.members_used}{plan.max_members ? ` / ${plan.max_members}` : ''} membros
+                {plan.products_used}{plan.billing_status !== 'trial' && plan.max_products ? ` / ${plan.max_products}` : ''} produtos
+                {' · '}{plan.members_used}{plan.billing_status !== 'trial' && plan.max_members ? ` / ${plan.max_members}` : ''} membros
               </p>
-              <p className="text-xs text-muted">{plan.max_products ? 'Limites do plano atual' : 'Catálogo e equipa ilimitados'}</p>
+              <p className="text-xs text-muted">
+                {plan.billing_status === 'trial' ? 'Sem limites durante a experiência' : plan.max_products ? 'Limites do plano atual' : 'Catálogo e equipa ilimitados'}
+              </p>
             </div>
           </div>
 

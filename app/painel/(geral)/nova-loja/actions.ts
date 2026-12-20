@@ -2,13 +2,13 @@
 
 import { redirect } from 'next/navigation';
 import { requireUser, type ActionState } from '@/lib/auth';
-import { RECOMMENDED_PLAN } from '@/lib/plans';
 import { applyVerticalPreset } from '@/lib/store-setup';
 import { serverClient } from '@/lib/supabase-server';
 import { STORE_SLUG_RE } from '@/lib/tenant';
 import { VERTICALS, type VerticalId } from '@/lib/verticals';
 
-// A pessoa (com e-mail confirmado) cria a sua loja: fica owner, em rascunho e em experiência grátis.
+// A pessoa (com e-mail confirmado) cria a sua loja: fica owner, em rascunho e em experiência grátis
+// (todas as funcionalidades; o plano escolhe-se depois, no painel).
 export async function createOwnStore(_prev: ActionState, form: FormData): Promise<ActionState> {
   await requireUser('/painel/nova-loja');
   const name = String(form.get('name') ?? '').trim();
@@ -19,7 +19,7 @@ export async function createOwnStore(_prev: ActionState, form: FormData): Promis
   if (!(vertical in VERTICALS)) return { error: 'Escolha o ramo de atividade.' };
 
   const db = await serverClient();
-  const { data: storeId, error } = await db.rpc('self_service_create_store', { p_name: name, p_slug: slug, p_plan_code: RECOMMENDED_PLAN });
+  const { data: storeId, error } = await db.rpc('self_service_create_store', { p_name: name, p_slug: slug });
   if (error?.code === '23505') return { error: 'Esse link já está a ser usado. Escolha outro.' };
   if (error?.code === '23514') return { error: 'Esse link é reservado. Escolha outro.' };
   if (error?.code === 'PT001') return { error: error.message };

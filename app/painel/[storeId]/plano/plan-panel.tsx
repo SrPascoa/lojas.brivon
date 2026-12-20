@@ -36,6 +36,9 @@ export async function PlanPanel({ storeId, locked = false }: { storeId: string; 
   const subscribed = Boolean(sub?.stripe_subscription_id && !['canceled', 'incomplete', 'incomplete_expired'].includes(sub.stripe_status ?? ''));
   const current = plans.find((p) => p.code === store.plan_code);
   const trialDays = daysLeft(store.trial_ends_at);
+  // Durante a experiência não há limites de catálogo nem de equipa (só contam depois, no plano escolhido).
+  const inTrial = store.billing_status === 'trial' && access.open && trialDays > 0;
+  const limits = inTrial ? null : current;
   const last = (transfers?.[0] ?? null) as Transfer | null;
   const pending = last?.status === 'pending' ? last : null;
   const bank = bankDetails();
@@ -66,7 +69,7 @@ export async function PlanPanel({ storeId, locked = false }: { storeId: string; 
       title: `Período experimental: ${trialDays === 1 ? 'falta 1 dia' : `faltam ${trialDays} dias`}`,
       detail: subscribed
         ? `Subscrição feita: a primeira cobrança do plano ${current?.name} acontece a ${formatDate(store.trial_ends_at!)}.`
-        : `A experiência gratuita termina a ${formatDate(store.trial_ends_at!)}.`,
+        : `Tem todas as funcionalidades, sem limites, até ${formatDate(store.trial_ends_at!)}. Escolha um plano antes disso para continuar a vender (só paga quando a experiência terminar).`,
     };
   } else if (store.billing_status === 'past_due') {
     status = {
@@ -95,8 +98,9 @@ export async function PlanPanel({ storeId, locked = false }: { storeId: string; 
             <p className="font-semibold">{status.title}</p>
             <p className="mt-0.5 text-sm opacity-90">{status.detail}</p>
             <p className="mt-2 text-xs opacity-80">
-              Utilização: {usage[0].count ?? 0}{current?.max_products ? ` / ${current.max_products}` : ''} produtos
-              · {usage[1].count ?? 0}{current?.max_members ? ` / ${current.max_members}` : ''} membros
+              Utilização: {usage[0].count ?? 0}{limits?.max_products ? ` / ${limits.max_products}` : ''} produtos
+              · {usage[1].count ?? 0}{limits?.max_members ? ` / ${limits.max_members}` : ''} membros
+              {inTrial && ' · sem limites durante a experiência'}
             </p>
           </div>
         </div>
@@ -127,7 +131,8 @@ export async function PlanPanel({ storeId, locked = false }: { storeId: string; 
 
       <PlanCards plans={plans} current={subscribed || store.billing_status === 'active' ? store.plan_code : null} cta={(p) => {
         if (!canPay) return null;
-        const isCurrent = p.code === store.plan_code;
+        const contracted = subscribed || store.billing_status === 'active' || store.billing_status === 'past_due';
+        const isCurrent = contracted && p.code === store.plan_code;
         const net = ANNUAL_PAID_MONTHS * (isCurrent ? deal?.custom_monthly_cents ?? p.monthly_cents : p.monthly_cents);
         const transfer = bank && !subscribed && !pending?.proof_path && (!paidByTransfer || (isCurrent && canRenew)) && (
           <TransferButton storeId={storeId} planCode={p.code}
@@ -145,7 +150,7 @@ export async function PlanPanel({ storeId, locked = false }: { storeId: string; 
         }
         return (
           <>
-            <ChoosePlanButton storeId={storeId} planCode={p.code} primary={isCurrent || (!current && p.code === RECOMMENDED_PLAN)}
+            <ChoosePlanButton storeId={storeId} planCode={p.code} primary={contracted ? isCurrent : p.code === RECOMMENDED_PLAN}
               label={`Subscrever ${p.name}`} />
             {transfer}
           </>

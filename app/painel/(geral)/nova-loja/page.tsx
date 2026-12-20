@@ -15,7 +15,8 @@ export default async function NewStorePage() {
     <div className="mx-auto max-w-2xl">
       <h1 className="text-3xl font-semibold">Criar a sua loja</h1>
       <p className="mt-2 text-muted">
-        Fica com {TRIAL_DAYS} dias grátis para preparar a sua loja. Pode publicá-la quando estiver pronta e escolher o plano mais tarde.
+        Fica com {TRIAL_DAYS} dias grátis com todas as funcionalidades. A loja começa em rascunho: publique-a quando estiver pronta.
+        Antes de a experiência terminar, escolhe o plano em Plano e faturação.
       </p>
       <div className="mt-6 rounded-2xl border border-line bg-surface p-6">
         <NewStoreForm

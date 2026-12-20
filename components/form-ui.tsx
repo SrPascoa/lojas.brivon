@@ -12,15 +12,18 @@ const PendingContext = createContext(false);
  * um erro (o <form action> do React 19 limpa-os sempre). Com `reset`, limpa só em caso de sucesso.
  */
 export function ActionForm({
-  action, state, reset = false, className, children,
+  action, state, reset = false, onReset, className, children,
 }: {
-  action: (formData: FormData) => void; state?: ActionState; reset?: boolean; className?: string; children: React.ReactNode;
+  action: (formData: FormData) => void; state?: ActionState; reset?: boolean; onReset?: () => void; className?: string; children: React.ReactNode;
 }) {
   const ref = useRef<HTMLFormElement>(null);
   const [pending, startTransition] = useTransition();
   useEffect(() => {
-    if (reset && state?.ok) ref.current?.reset();
-  }, [reset, state]);
+    if (reset && state?.ok) {
+      ref.current?.reset();
+      onReset?.();
+    }
+  }, [reset, state, onReset]);
   return (
     <PendingContext.Provider value={pending}>
       <form
@@ -125,15 +128,17 @@ function InviteLink({ link }: { link: string }) {
 const CONTROL = 'rounded-lg border border-line-strong bg-canvas px-3 text-[15px] focus:border-ink focus:outline-none focus:ring-[3px] focus:ring-line';
 
 export function SelectField({
-  label, name, defaultValue, options, required, hint,
+  label, name, defaultValue, options, required, hint, onChange,
 }: {
   label: string; name: string; defaultValue?: string; required?: boolean; hint?: string;
-  options: { value: string; label: string }[];
+  options: { value: string; label: string }[]; onChange?: (value: string) => void;
 }) {
   return (
     <label className="flex flex-col gap-1.5">
       <span className="text-[13px] font-medium text-slate-700">{label}</span>
-      <select name={name} defaultValue={defaultValue} required={required} className={`h-11 w-full text-ellipsis ${CONTROL}`}>
+      <select name={name} defaultValue={defaultValue} required={required}
+        onChange={onChange ? (e) => onChange(e.currentTarget.value) : undefined}
+        className={`h-11 w-full text-ellipsis ${CONTROL}`}>
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
       {hint && <span className="text-xs text-muted">{hint}</span>}

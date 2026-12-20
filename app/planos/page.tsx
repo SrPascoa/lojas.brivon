@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export const revalidate = 3600;
 
 const FAQ = [
-  ['Preciso de cartão para experimentar?', `Não. Tem ${TRIAL_DAYS} dias para experimentar a loja antes de escolher um plano. Só indica o método de pagamento quando decidir continuar.`],
+  ['Preciso de cartão para experimentar?', `Não. Tem ${TRIAL_DAYS} dias com todas as funcionalidades, sem limites, antes de escolher um plano. Só indica o método de pagamento quando decidir continuar.`],
   ['O que acontece quando a experiência termina?', 'Se ainda não subscreveu, a loja deixa de aceitar encomendas, mas nada se perde: produtos, clientes e definições ficam guardados até escolher um plano.'],
   ['Como é feita a cobrança?', 'Mensalmente, por cartão ou débito direto SEPA, ou 1 ano por transferência bancária (12 meses pelo preço de 10), com fatura em nome da sua empresa (com NIF). Pode mudar de plano ou cancelar no painel a qualquer momento.'],
   ['A Brivon cobra comissão sobre as vendas?', 'Não. Paga só a mensalidade. As taxas dos meios de pagamento (Stripe, ifthenpay) são as da sua própria conta.'],

@@ -38,9 +38,9 @@ export default async function SubscriptionsPage({ searchParams }: { searchParams
       <div className="mb-5 grid gap-3 sm:grid-cols-3 sm:gap-4">
         {plans.map((p) => {
           const paying = m.paying.filter((c) => c.plan_code === p.code);
-          const trials = m.companies.filter((c) => c.plan_code === p.code && c.state === 'trial').length;
+          const trials = m.companies.filter((c) => c.plan_code === p.code && c.state === 'trial' && c.method !== null).length;
           return <Kpi key={p.code} label={p.name} value={`${paying.length} ${paying.length === 1 ? 'pagante' : 'pagantes'}`}
-            hint={`${formatPrice(paying.reduce((s, c) => s + c.monthly_cents, 0))}/mês · ${trials} em experiência`} />;
+            hint={`${formatPrice(paying.reduce((s, c) => s + c.monthly_cents, 0))}/mês${trials ? ` · ${trials} subscrita(s) em experiência` : ''}`} />;
         })}
       </div>
       <Tabs items={[
@@ -70,7 +70,7 @@ export default async function SubscriptionsPage({ searchParams }: { searchParams
                     <td data-label="Plano" className={table.td}>{c.planName}</td>
                     <td data-label="Pagamento" className={table.td}>{c.method ? METHOD[c.method] : <span className="text-muted">Ainda não contratou</span>}</td>
                     <td data-label="Por mês" className={`${table.td} tnum text-right`}>
-                      <span>{formatPrice(c.monthly_cents)}{c.custom_monthly_cents != null && <span className="block text-xs text-muted">negociado</span>}</span>
+                      <span>{c.method ? formatPrice(c.monthly_cents) : '—'}{c.custom_monthly_cents != null && <span className="block text-xs text-muted">negociado</span>}</span>
                     </td>
                     <td data-label="Datas" className={table.td}>{nextLabel(c)}</td>
                     <td data-cell="side" className={table.td}><StateBadge state={c.state} /></td>
