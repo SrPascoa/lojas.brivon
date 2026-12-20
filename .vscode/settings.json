@@ -1,0 +1,4 @@
+{
+  // Tailwind v4 usa @theme, @utility e @apply: o linter de CSS do editor não os conhece.
+  "css.lint.unknownAtRules": "ignore"
+}

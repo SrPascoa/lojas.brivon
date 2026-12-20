@@ -1,0 +1,7 @@
+# Netlify deteta o Next.js e usa automaticamente o adaptador oficial (SSR, proxy, next/image).
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"

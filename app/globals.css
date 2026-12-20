@@ -1,0 +1,221 @@
+@import 'tailwindcss';
+
+/* Design system "Atelier Atlântico" (DESIGN.md) */
+@theme {
+  --color-canvas: #f8fafc;        /* Slate 50 — fundo */
+  --color-surface: #ffffff;       /* cartões */
+  --color-elevated: #f1f5f9;      /* Slate 100 */
+  --color-line: #e2e8f0;          /* Slate 200 — contornos */
+  --color-line-strong: #cbd5e1;
+  --color-ink: #0f172a;           /* Deep Slate — texto e ação primária */
+  --color-muted: #64748b;         /* Slate Muted — metadados */
+  --color-emerald: #047857;       /* Lusitanian Emerald — conversão, stock */
+  --color-emerald-soft: #ecfdf5;
+  --color-cobalt: #1d4ed8;        /* Atlantic Cobalt — links, MB WAY/Multibanco */
+  --color-amber: #b45309;
+  --color-amber-soft: #fffbeb;
+
+  /* Marca Brivon (plataforma: página inicial, login, painel). As lojas não usam estas cores. */
+  --color-brivon-orange: #f09018;
+  --color-brivon-blue: #0078d8;
+  --color-brivon-cyan: #00a8d8;
+
+  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --breakpoint-xs: 25rem; /* 400px: telemóveis grandes */
+
+  --radius-card: 1rem;
+  --shadow-lift: 0 10px 25px -5px rgb(15 23 42 / 0.06), 0 8px 10px -6px rgb(15 23 42 / 0.04);
+
+  /* Login animado (components/ui/modern-animated-sign-in.tsx) */
+  --color-skeleton: #e2e8f0;
+  --shadow-input: 0px 2px 3px -1px rgb(0 0 0 / 0.1), 0px 1px 0px 0px rgb(25 28 33 / 0.02), 0px 0px 0px 1px rgb(25 28 33 / 0.08);
+  --animate-ripple: ripple 2s ease calc(var(--i, 0) * 0.2s) infinite;
+
+  @keyframes ripple {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    50% { transform: translate(-50%, -50%) scale(0.9); }
+  }
+}
+
+/* A órbita lê --duration/--radius de cada ícone: tem de ser uma utility (não uma variável
+   do @theme), porque variáveis em :root resolvem var() antes de o ícone as definir. */
+@utility animate-orbit {
+  animation: orbit calc(var(--duration) * 1s) linear infinite;
+}
+@keyframes orbit {
+  0% { transform: rotate(0deg) translateY(calc(var(--radius) * 1px)) rotate(0deg); }
+  100% { transform: rotate(360deg) translateY(calc(var(--radius) * 1px)) rotate(-360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ripple { animation: none; }
+  .animate-orbit { animation-play-state: paused; } /* ícones ficam parados à volta do título */
+}
+
+/* ---- Título animado (components/hero-title.tsx) ---- */
+.hero-word {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.45em);
+  filter: blur(6px);
+  animation: hero-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  animation-delay: calc(var(--i) * 140ms + 80ms);
+}
+.hero-shine {
+  background: linear-gradient(100deg, var(--color-ink) 0%, var(--color-brivon-orange) 30%, var(--color-brivon-blue) 55%, var(--color-ink) 80%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: hero-shine 6s ease-in-out infinite alternate;
+}
+.hero-underline {
+  background-image: linear-gradient(90deg, var(--color-brivon-orange), var(--color-brivon-blue));
+  background-repeat: no-repeat;
+  background-position: 0 92%;
+  background-size: 0% 0.12em;
+  animation: hero-draw 0.9s cubic-bezier(0.6, 0, 0.2, 1) 0.9s forwards;
+}
+@keyframes hero-rise {
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes hero-shine {
+  from { background-position: 100% 0; }
+  to { background-position: 0% 0; }
+}
+@keyframes hero-draw {
+  to { background-size: 100% 0.12em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-word, .hero-shine, .hero-underline { animation: none; opacity: 1; transform: none; filter: none; }
+  .hero-shine { background-position: 50% 0; }
+  .hero-underline { background-size: 100% 0.12em; }
+}
+
+/* ---- Entrada suave das secções da loja ---- */
+.reveal {
+  animation: reveal-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(16px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal { animation: none; }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%; /* o iPhone não aumenta o texto ao rodar o ecrã */
+    text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+    overflow-wrap: break-word;
+    /* Telemóvel deitado: o conteúdo não fica por baixo do recorte da câmara. */
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  }
+  /* Um campo ou texto comprido nunca alarga a página: encolhe com a coluna onde está. */
+  :where(.grid > *, form, fieldset, label, input, select, textarea) {
+    min-width: 0;
+  }
+  a, button, summary, label, select {
+    touch-action: manipulation; /* sem atraso nem zoom ao tocar duas vezes */
+  }
+  h1, h2, h3 {
+    @apply font-display tracking-tight;
+  }
+  .tnum {
+    font-variant-numeric: tabular-nums lining-nums; /* algarismos alinhados também nas letras serifadas */
+  }
+}
+
+/* ---- Telemóvel ---------------------------------------------------------------------------- */
+
+/* Faixa que desliza na horizontal (categorias, filtros, separadores), sem barra visível. */
+@utility scroll-row {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+/* Barra fixa ao fundo do ecrã: respeita a zona do gesto "início" dos telemóveis. */
+@utility pb-safe {
+  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+}
+/* Altura livre acima das barras do fundo (botão de WhatsApp, avisos). */
+@utility bottom-float {
+  bottom: calc(1rem + env(safe-area-inset-bottom) + var(--bottom-bar, 0px));
+}
+
+/* O iPhone amplia a página ao tocar num campo com letra abaixo de 16px. */
+@media (max-width: 47.99rem), (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio'], [type='file']), select, textarea {
+    font-size: 1rem;
+  }
+  input:is([type='checkbox'], [type='radio']):not(.sr-only) {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+  }
+}
+
+/* Telemóvel deitado: o cabeçalho da loja não fica preso, senão tapava um terço do ecrã. */
+@media (min-width: 48rem) and (max-height: 30rem) {
+  .store-header { position: relative; }
+}
+
+@media (max-width: 47.99rem) {
+  /* Folha de filtros, menu ou pesquisa abertos: a página por trás não desliza. */
+  body:has(.sheet[open], dialog[open]) { overflow: hidden; }
+
+  /* Há uma barra fixa ao fundo: o fim da página e os botões flutuantes ficam acima dela. */
+  body:has([data-bottom-bar]) {
+    --bottom-bar: 4.5rem;
+  }
+  body:has([data-bottom-bar='fixed']) {
+    padding-bottom: calc(4.5rem + 1px + env(safe-area-inset-bottom)); /* 1px: contorno da barra */
+  }
+
+  /* Tabelas do painel: cada linha passa a cartão. A célula "main" é o título, "side" fica à direita
+     (estado ou valor) e as restantes mostram o nome da coluna, dado por data-label. */
+  .table-cards, .table-cards tbody { display: block; }
+  .table-cards thead { display: none; }
+  .table-cards tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.375rem 0.75rem;
+    align-items: center;
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .table-cards tr:last-child { border-bottom: 0; }
+  .table-cards td {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  /* "extra": pormenor que só aparece em ecrãs largos (em telemóvel está na página de detalhe). */
+  .table-cards td:empty, .table-cards td[data-cell='extra'] { display: none; }
+  .table-cards td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: var(--color-muted);
+  }
+  .table-cards td[data-cell='main'] { display: block; grid-column: 1; grid-row: 1; text-align: left; }
+  .table-cards td[data-cell='side'] { display: block; grid-column: 2; grid-row: 1; }
+  .table-cards td[data-cell='actions'] { padding-top: 0.375rem; justify-content: flex-end; }
+  /* Toda a linha abre o detalhe, não só o número. */
+  .table-cards td[data-cell='main'] > a::after { content: ''; position: absolute; inset: 0; }
+}
